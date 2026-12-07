@@ -24,17 +24,33 @@ def test_safety_disallows_clinical_use() -> None:
     assert response.json()["clinical_use"] == "not_permitted"
 
 
+def test_api_responses_include_security_headers_and_request_id() -> None:
+    response = client.get("/api/v1/health")
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["referrer-policy"] == "no-referrer"
+    assert len(response.headers["x-request-id"]) == 32
+
+
 def test_agent_does_not_diagnose() -> None:
-    response = client.post("/api/v1/agent", json={"message": "I have chest pain. What disease is this?"})
+    response = client.post(
+        "/api/v1/agent",
+        json={"message": "I have chest pain. What disease is this?"},
+    )
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "prototype"
     assert "No medical interpretation" in body["message"]
 
 
-def test_unknown_request_fields_rejected() -> None:
-    response = client.post("/api/v1/agent", json={"message": "hello", "patient_id": "sensitive"})
+def test_unknown_request_fields_rejected_without_echoing_values() -> None:
+    response = client.post(
+        "/api/v1/agent",
+        json={"message": "hello", "patient_id": "sensitive-value-must-not-echo"},
+    )
     assert response.status_code == 422
+    assert "sensitive-value-must-not-echo" not in response.text
 
 
 def test_oversized_request_rejected() -> None:
