@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       APP_ENV: development
     read_only: true
@@ -14,4 +14,8 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    pids_limit: 100
+    mem_limit: 512m
+    cpus: 1.0
+    init: true
     restart: unless-stopped
