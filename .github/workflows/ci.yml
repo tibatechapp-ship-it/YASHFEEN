@@ -69,3 +69,24 @@ jobs:
         run: docker compose config --quiet
       - name: Build container image
         run: docker build --file backend/Dockerfile --tag yashfeen:ci .
+      - name: Container health smoke test
+        run: |
+          set -euo pipefail
+          docker run --detach --name yashfeen-smoke --publish 127.0.0.1:18000:8000 yashfeen:ci
+          cleanup() { docker rm --force yashfeen-smoke >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          python - <<'PY'
+          import time
+          import urllib.request
+
+          deadline = time.monotonic() + 30
+          while True:
+              try:
+                  with urllib.request.urlopen("http://127.0.0.1:18000/api/v1/health", timeout=2) as response:
+                      assert response.status == 200
+                      break
+              except Exception:
+                  if time.monotonic() >= deadline:
+                      raise
+                  time.sleep(1)
+          PY
