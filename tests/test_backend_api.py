@@ -67,3 +67,9 @@ def test_production_rejects_wrong_api_key(monkeypatch: pytest.MonkeyPatch) -> No
         "/api/v1/agent", json={"message": "hello"}, headers={"X-API-Key": "x" * 40}
     )
     assert response.status_code == 401
+
+
+def test_invalid_application_environment_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("APP_ENV", "prod")
+    response = client.post("/api/v1/agent", json={"message": "hello"})
+    assert response.status_code == 503
