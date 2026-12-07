@@ -53,6 +53,8 @@ Do not submit real patient information. There is no PHI/PII detector, patient da
 
 The diagnostic agent is disabled. The demo agent does not interpret symptoms or provide clinical advice. Passing automated software tests is not evidence of clinical validity.
 
+See [Project Roadmap](docs/ROADMAP.md) for the nine-phase plan, deliverables, acceptance criteria, and release gates.
+
 See [Clinical Safety](docs/CLINICAL_SAFETY.md), [Security](docs/SECURITY.md), and [Architecture](docs/ARCHITECTURE.md).
 
 ## Release gates
