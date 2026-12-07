@@ -3,12 +3,14 @@
 ## Implemented controls
 
 - Strict Pydantic request contracts reject unknown fields.
-- Request text is bounded to 2,000 characters.
+- Request text is bounded to 2,000 characters from one shared constant.
+- Validation errors omit submitted values and validation context, avoiding accidental reflection of request content.
+- API responses include no-store, content-type, framing, referrer, permissions, and content-security headers.
+- A response request ID is generated for support correlation; request bodies are not logged.
 - The security kernel preserves submitted text; it does not rewrite clinical language.
-- The application does not intentionally log request bodies or persist submitted messages.
 - The diagnostic agent is disabled and cannot be invoked through the public API.
-- In production mode, `POST /api/v1/agent` requires a high-entropy shared key in the `X-API-Key` header. Missing or weak server-side key configuration fails closed.
-- The container is configured to run as a non-root user with a read-only root filesystem and dropped Linux capabilities.
+- In production mode, `POST /api/v1/agent` requires a high-entropy shared key in the `X-API-Key` header. Missing, weak, or invalid server environment configuration fails closed.
+- The container is configured to run as a non-root user with a read-only root filesystem, dropped Linux capabilities, localhost-only development binding, and resource limits.
 
 ## Explicit limitations
 
