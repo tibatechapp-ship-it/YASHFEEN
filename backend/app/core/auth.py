@@ -11,7 +11,13 @@ def require_api_access(
     x_api_key: str | None = Header(default=None, alias="X-API-Key"),
 ) -> None:
     """Require a high-entropy shared key in production; development remains local-friendly."""
-    settings = Settings.from_environment()
+    try:
+        settings = Settings.from_environment()
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Application environment is not configured safely.",
+        ) from exc
     if settings.app_env != "production":
         return
 
