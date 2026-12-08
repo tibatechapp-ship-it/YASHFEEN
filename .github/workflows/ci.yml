@@ -17,21 +17,32 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
     steps:
-      - name: Checkout SHA-256 repository
+      - name: Checkout exact event commit
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HEAD_REF: ${{ github.head_ref }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
           REF_NAME: ${{ github.ref_name }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           SERVER_URL: ${{ github.server_url }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          branch="${HEAD_REF:-$REF_NAME}"
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            fetch_ref="refs/pull/${PR_NUMBER}/head"
+          else
+            fetch_ref="refs/heads/${REF_NAME}"
+          fi
           git init --object-format=sha256 .
           git remote add origin "${SERVER_URL}/${REPOSITORY}"
           auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)"
-          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --no-tags --depth=1 origin "refs/heads/${branch}"
-          git checkout --detach FETCH_HEAD
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --no-tags --depth=1 origin "$fetch_ref"
+          actual_sha="$(git rev-parse FETCH_HEAD)"
+          if [[ "$actual_sha" != "$EXPECTED_SHA" ]]; then
+            echo "::error::Fetched commit $actual_sha does not match event commit $EXPECTED_SHA"
+            exit 1
+          fi
+          git checkout --detach "$EXPECTED_SHA"
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
@@ -50,21 +61,32 @@ jobs:
     name: Docker build and Compose validation
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout SHA-256 repository
+      - name: Checkout exact event commit
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HEAD_REF: ${{ github.head_ref }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
           REF_NAME: ${{ github.ref_name }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           SERVER_URL: ${{ github.server_url }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          branch="${HEAD_REF:-$REF_NAME}"
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            fetch_ref="refs/pull/${PR_NUMBER}/head"
+          else
+            fetch_ref="refs/heads/${REF_NAME}"
+          fi
           git init --object-format=sha256 .
           git remote add origin "${SERVER_URL}/${REPOSITORY}"
           auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)"
-          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --no-tags --depth=1 origin "refs/heads/${branch}"
-          git checkout --detach FETCH_HEAD
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --no-tags --depth=1 origin "$fetch_ref"
+          actual_sha="$(git rev-parse FETCH_HEAD)"
+          if [[ "$actual_sha" != "$EXPECTED_SHA" ]]; then
+            echo "::error::Fetched commit $actual_sha does not match event commit $EXPECTED_SHA"
+            exit 1
+          fi
+          git checkout --detach "$EXPECTED_SHA"
       - name: Validate Compose configuration
         run: docker compose config --quiet
       - name: Build container image
