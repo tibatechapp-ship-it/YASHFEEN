@@ -104,3 +104,53 @@ def test_request_body_limit_rejects_oversized_payload_without_echoing_body() -> 
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["cache-control"] == "no-store"
     assert len(response.headers["x-request-id"]) == 32
+
+
+def test_streamed_request_body_without_content_length_is_bounded() -> None:
+    import asyncio
+
+    from backend.app.core.request_limits import RequestBodyLimitMiddleware
+
+    messages = iter(
+        [
+            {"type": "http.request", "body": b"123", "more_body": True},
+            {"type": "http.request", "body": b"45", "more_body": False},
+        ]
+    )
+    sent = []
+
+    async def app(scope, receive, send) -> None:
+        while True:
+            message = await receive()
+            if not message.get("more_body", False):
+                break
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+    async def receive():
+        return next(messages)
+
+    async def send(message) -> None:
+        sent.append(message)
+
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": "POST",
+        "scheme": "http",
+        "path": "/",
+        "raw_path": b"/",
+        "query_string": b"",
+        "headers": [],
+        "server": ("test", 80),
+        "client": ("test", 1234),
+    }
+    middleware = RequestBodyLimitMiddleware(app, max_body_bytes=4)
+    asyncio.run(middleware(scope, receive, send))
+
+    response_start = next(message for message in sent if message["type"] == "http.response.start")
+    assert response_start["status"] == 413
+    response_headers = dict(response_start["headers"])
+    assert response_headers[b"x-content-type-options"] == b"nosniff"
+    assert b"x-request-id" in response_headers
