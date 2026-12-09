@@ -413,8 +413,9 @@
 
 تم فتح Issues لتتبع الأعمال التنفيذية وربطها بمراحل الخطة:
 
-| المرحلة | Issue |
+| الحزمة التنفيذية | Issue |
 |---|---|
+| YF-01 إغلاق الأساس الهندسي | [#15](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/15) |
 | 2.1 قرار مزود الهوية والمعمارية | [#2](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/2) |
 | 2.2 المصادقة وإدارة الجلسات | [#3](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/3) |
 | 2.3 الصلاحيات والتحكم بالوصول | [#4](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/4) |
@@ -423,9 +424,13 @@
 | 2.6 تقييم الخصوصية والمتطلبات السعودية | [#7](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/7) |
 | 3. طبقة البيانات | [#8](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/8) |
 | 4. المعرفة الطبية | [#9](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/9) |
-| 5. محرك النماذج والوكلاء | [#10](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/10) |
+| 5. Model Gateway | [#10](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/10) |
+| YF-09 الوكلاء والأدوات المحدودة | [#16](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/16) |
 | 6. السلامة والحوكمة السريرية | [#11](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/11) |
-| 7. واجهات المستخدم | [#12](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/12) |
+| 7. واجهات المستخدم — Issue مظلة | [#12](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/12) |
+| YF-10 تطبيق المريض | [#17](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/17) |
+| YF-11 بوابة الطبيب | [#18](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/18) |
+| YF-12 لوحة الإدارة | [#19](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/19) |
 | 8. الاختبارات والتجربة المحدودة | [#13](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/13) |
 | 9. الإطلاق والتشغيل | [#14](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/14) |
 
