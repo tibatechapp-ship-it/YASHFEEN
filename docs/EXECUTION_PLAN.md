@@ -4,8 +4,8 @@
 **آخر لقطة تحقق من GitHub:** 2026-12-09  
 **الفرع محل العمل:** `feat/platform-foundation`  
 **PR الأساسي:** [#1](https://github.com/tibatechapp-ship-it/YASHFEEN/pull/1) — مفتوح وDraft  
-**آخر رأس تحقق حي قبل هذا التحديث:** `c9a40e3580d39ca6dc984fb5d71f86ed42f30a208809e20716c32352f2b2aebf`  
-**CI على ذلك الرأس:** [Push #142](https://github.com/tibatechapp-ship-it/YASHFEEN/actions/runs/48203478768) و[Pull Request #143](https://github.com/tibatechapp-ship-it/YASHFEEN/actions/runs/48203486203) — كلاهما مكتمل بنجاح.
+**آخر رأس تحقق حي موثق:** `eba2c76f973580259bde55ec1316bc2d3d9110ccbda0f424ecd93c80d1307026`  
+**CI على ذلك الرأس:** [Push #154](https://github.com/tibatechapp-ship-it/YASHFEEN/actions/runs/48270852891) و[Pull Request #155](https://github.com/tibatechapp-ship-it/YASHFEEN/actions/runs/48270859363) — كلاهما مكتمل بنجاح.
 
 > يشفين في هذه المرحلة نموذج هندسي أولي فقط، وغير مخصص للاستخدام السريري. لا تُرسل بيانات مرضى حقيقية إلى النظام أو مزودي الخدمات. يبقى DiagnosticAgent معطلاً. لا تعني الخطة أو نجاح CI وجود اعتماد أمني أو خصوصي أو سريري أو تنظيمي.
 
@@ -51,7 +51,7 @@
 ### YF-01 — إغلاق الأساس الهندسي
 
 **التتبع:** [Issue #15](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/15) و[PR #1](https://github.com/tibatechapp-ship-it/YASHFEEN/pull/1)  
-**الحالة:** قيد المراجعة البشرية؛ آخر دليل CI متحقق قبل هذا التحديث على الرأس `c9a40e3580d39ca6dc984fb5d71f86ed42f30a208809e20716c32352f2b2aebf` عبر [Push #142](https://github.com/tibatechapp-ship-it/YASHFEEN/actions/runs/48203478768) و[Pull Request #143](https://github.com/tibatechapp-ship-it/YASHFEEN/actions/runs/48203486203). نجحت مصفوفة Python 3.11/3.12/3.13 وRuff وpip-audit وDocker/Compose/health smoke. مراجعة الكود والقبول البشري لم يكتمل إثباتهما. هذا الدليل يخص الرأس المذكور فقط، وأي commit جديد يحتاج CI جديداً.
+**الحالة:** اجتاز بوابة CI الهندسية على الرأس `eba2c76f973580259bde55ec1316bc2d3d9110ccbda0f424ecd93c80d1307026` عبر [Push #154](https://github.com/tibatechapp-ship-it/YASHFEEN/actions/runs/48270852891) و[Pull Request #155](https://github.com/tibatechapp-ship-it/YASHFEEN/actions/runs/48270859363). نجحت Python 3.11/3.12/3.13 وRuff والاختبارات وpip-audit وDocker/Compose/health smoke. أضيف `httpx2` وأزيل تحذير TestClient في سجل Python 3.12، وحُدث `setup-python` إلى v6. تبقى مراجعة الكود والقبول البشري، وتثبيت الاعتماديات بـ hashes وSBOM وتوقيع/إثبات مصدر صور الحاويات. لا يغلق هذا Issue ولا يثبت جاهزية الإنتاج.
 
 المهام:
 - مراجعة كل ملف في PR #1 ومطابقة README والوثائق مع التنفيذ.
@@ -476,3 +476,8 @@ flowchart TD
 |---|---|
 | 2026-12-09 | إنشاء خطة تنفيذ YF-01 إلى YF-15 وربطها بالـ Issues ومعايير القبول والاعتماديات؛ إضافة حد جسم الطلب HTTP 16 KiB واختبارات 413 والتدفق دون Content-Length؛ إنشاء Issues مستقلة #16–#19. تحديث لاحق: تصحيح سجل الحالة ليشير إلى الرأس `c9a40e3580d39ca6dc984fb5d71f86ed42f30a208809e20716c32352f2b2aebf` وتشغيلَي CI #142/#143 الناجحين. |
 
+
+
+### تحديث تحقق لاحق — 2026-12-09
+
+بعد تحديث الاعتماديات وCI، تحققنا من الرأس `eba2c76f973580259bde55ec1316bc2d3d9110ccbda0f424ecd93c80d1307026`: Push #154 وPR #155 مكتملان بنجاح. استبدلنا اعتماد TestClient التطويري بـ `httpx2>=2.18,<3`، وحدّثنا `actions/setup-python` إلى `v6`. هذه النتيجة لا تغير حالة YF-01 إلى معتمدة؛ المراجعة البشرية ما زالت مطلوبة. أي تغيير جديد في الفرع يقتضي إعادة التحقق على الرأس الجديد.
