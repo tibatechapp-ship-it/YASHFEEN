@@ -3,8 +3,8 @@
 **Review date:** 2026-12-09  
 **Scope:** Static review of PR #1 and its current prototype foundation.  
 **Status:** Technical review notes; not an independent penetration test, privacy audit, clinical review, or human approval.  
-**Baseline reviewed:** PR #1 head `c9a40e3580d39ca6dc984fb5d71f86ed42f30a208809e20716c32352f2b2aebf`.  
-**Follow-up changes after that baseline:** API-key redaction from `Settings.__repr__`, regression test, execution-plan evidence refresh, and ADR evidence refresh. CI for the final follow-up head must be verified separately.
+**Baseline reviewed:** PR #1 head `eba2c76f973580259bde55ec1316bc2d3d9110ccbda0f424ecd93c80d1307026`.  
+**Follow-up changes on this baseline:** API-key redaction from `Settings.__repr__`, regression test, `httpx2` adoption for Starlette TestClient, and `actions/setup-python@v6`. Push CI #154 and PR CI #155 both completed successfully on this exact SHA.
 
 ## 1. Controls observed in source
 
@@ -56,10 +56,10 @@ No clinical intended-use approval, clinical validation, regulatory classificatio
 
 ## 3. Immediate engineering follow-ups
 
-- Verify CI on the final branch head after the Settings repr and ADR/documentation changes.
-- Update the PR description and Issue #15 with the exact final SHA and workflow run identifiers.
-- Resolve the non-blocking Starlette/httpx TestClient deprecation warning and GitHub Actions setup-python Node 20 deprecation notice in a separate change after confirming supported versions.
-- Consider pinning GitHub Actions to immutable commit SHAs and adding dependency lock/SBOM/provenance controls.
+- Verified final CI on `eba2c76f973580259bde55ec1316bc2d3d9110ccbda0f424ecd93c80d1307026`: Push #154 and PR #155 both succeeded across Python 3.11/3.12/3.13, Ruff, tests, pip-audit, Docker build, Compose validation, and health smoke.
+- Resolved the Starlette TestClient deprecation by installing `httpx2>=2.18,<3` in development dependencies; the Python 3.12 log shows 21 passed with no warning summary.
+- Migrated `actions/setup-python` to `v6`; the prior Node 20 deprecation is no longer applicable to that action.
+- Remaining supply-chain work: full hash-locked dependency resolution, SBOM artifact publication, immutable action SHA pinning, image provenance, and image signing.
 - Keep YF-01 open until human code review accepts the diff and evidence.
 
 ## 4. Explicit non-claims
