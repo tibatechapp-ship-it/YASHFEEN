@@ -58,8 +58,12 @@ jobs:
         run: pip-audit --skip-editable
 
   container:
-    name: Docker build and Compose validation
+    name: Docker build, validation, and signed provenance
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     steps:
       - name: Checkout exact event commit
         env:
@@ -112,3 +116,16 @@ jobs:
                       raise
                   time.sleep(1)
           PY
+      - name: Export tested container image
+        run: docker save yashfeen:ci --output yashfeen-image.tar
+      - name: Generate signed SLSA build provenance for image archive
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: yashfeen-image.tar
+      - name: Publish tested image archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: yashfeen-container-image
+          path: yashfeen-image.tar
+          if-no-files-found: error
+          retention-days: 30
