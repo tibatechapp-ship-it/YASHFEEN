@@ -13,6 +13,10 @@ jobs:
     name: Generate source SBOM
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     steps:
       - name: Checkout exact event commit (SHA-256 repository)
         env:
@@ -49,3 +53,7 @@ jobs:
           syft-version: v1.57.2
           upload-artifact: true
           upload-artifact-retention: 30
+      - name: Generate signed provenance for SBOM
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: sbom.spdx.json
