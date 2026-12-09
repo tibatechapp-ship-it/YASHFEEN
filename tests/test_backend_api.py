@@ -154,3 +154,12 @@ def test_streamed_request_body_without_content_length_is_bounded() -> None:
     response_headers = dict(response_start["headers"])
     assert response_headers[b"x-content-type-options"] == b"nosniff"
     assert b"x-request-id" in response_headers
+
+
+def test_settings_repr_does_not_expose_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    from backend.app.config import Settings
+
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("YASHFEEN_API_KEY", "synthetic-secret-value-for-test-only")
+    settings = Settings.from_environment()
+    assert "synthetic-secret-value-for-test-only" not in repr(settings)
