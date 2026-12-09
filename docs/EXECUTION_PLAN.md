@@ -245,7 +245,7 @@
 
 ### YF-09 — الوكلاء وسير العمل والأدوات المحدودة
 
-**التتبع:** جزء من [Issue #10](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/10)؛ يفصل إلى Issue مستقلة قبل بدء تنفيذ واسع إذا اتسع النطاق.  
+**التتبع:** [Issue #16](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/16)، مع اعتماد YF-08 على [Issue #10](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/10).  
 **الحالة:** غير مبدوءة؛ الوكيل التشخيصي معطل.
 
 المهام:
@@ -272,7 +272,7 @@
 
 ### YF-10 — تطبيق المريض
 
-**التتبع:** جزء من [Issue #12](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/12)  
+**التتبع:** [Issue #17](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/17) ضمن المظلة [#12](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/12)  
 **الحالة:** التصميم يمكن تحضيره؛ التكامل مع بيانات حقيقية محظور حتى الهوية والخصوصية والبيانات.
 
 المهام:
@@ -290,7 +290,7 @@
 
 ### YF-11 — بوابة الطبيب/الممارس
 
-**التتبع:** جزء من [Issue #12](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/12)  
+**التتبع:** [Issue #18](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/18) ضمن المظلة [#12](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/12)  
 **الحالة:** محظورة وظيفياً حتى اعتماد الهوية المهنية والعلاقة والصلاحيات والحوكمة.
 
 المهام:
@@ -308,7 +308,7 @@
 
 ### YF-12 — لوحة الإدارة والحوكمة
 
-**التتبع:** جزء من [Issue #12](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/12)  
+**التتبع:** [Issue #19](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/19) ضمن المظلة [#12](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/12)  
 **الحالة:** تصميم أولي فقط؛ العمليات الإدارية الفعلية محظورة حتى RBAC والتدقيق.
 
 المهام:
@@ -428,10 +428,10 @@ flowchart TD
 | YF-06 | [#7](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/7) | تقييم خصوصية ونقل | مختص قانوني/خصوصية |
 | YF-07 | [#9](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/9) | معرفة مرخصة قابلة للتتبع | حقوق واستخدام مقصود |
 | YF-08 | [#10](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/10) | Model Gateway | موافقة مزود/خصوصية |
-| YF-09 | [#10](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/10) | وكلاء وأدوات محدودة | YF-08 وRBAC |
-| YF-10 | [#12](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/12) | تطبيق المريض | هوية وواجهات API |
-| YF-11 | [#12](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/12) | بوابة الطبيب | تحقق مهني وRBAC |
-| YF-12 | [#12](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/12) | لوحة الإدارة | RBAC وتدقيق |
+| YF-09 | [#16](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/16) | وكلاء وأدوات محدودة | YF-08 وRBAC |
+| YF-10 | [#17](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/17) | تطبيق المريض | هوية وواجهات API |
+| YF-11 | [#18](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/18) | بوابة الطبيب | تحقق مهني وRBAC |
+| YF-12 | [#19](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/19) | لوحة الإدارة | RBAC وتدقيق |
 | YF-13 | [#11](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/11) | سلامة وتنظيم | مختصون وموافقات |
 | YF-14 | [#13](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/13) | تحقق وتجربة محدودة | اكتمال المكونات والموافقات |
 | YF-15 | [#14](https://github.com/tibatechapp-ship-it/YASHFEEN/issues/14) | إنتاج وتشغيل | إغلاق بوابات الإصدار |
@@ -473,5 +473,5 @@ flowchart TD
 
 | التاريخ | التغيير |
 |---|---|
-| 2026-12-09 | إنشاء خطة تنفيذ YF-01 إلى YF-15 وربطها بالـ Issues ومعايير القبول والاعتماديات؛ تسجيل CI runs #108/#109 على الرأس d3871e11؛ إضافة حد جسم الطلب HTTP 16 KiB واختبار 413 على commit 60a190b5، بانتظار نتيجة CI #122. |
+| 2026-12-09 | إنشاء خطة تنفيذ YF-01 إلى YF-15 وربطها بالـ Issues ومعايير القبول والاعتماديات؛ تسجيل CI runs #108/#109 على الرأس d3871e11؛ إضافة حد جسم الطلب HTTP 16 KiB واختبار 413؛ إنشاء Issues مستقلة #16–#19 للوكلاء وتطبيق المريض وبوابة الطبيب ولوحة الإدارة. |
 
