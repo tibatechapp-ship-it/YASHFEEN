@@ -101,3 +101,6 @@ def test_request_body_limit_rejects_oversized_payload_without_echoing_body() -> 
     assert response.status_code == 413
     assert marker not in response.text
     assert response.json() == {"detail": "Request body exceeds the allowed size."}
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["cache-control"] == "no-store"
+    assert len(response.headers["x-request-id"]) == 32
