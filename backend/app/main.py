@@ -7,6 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from backend.app.api.routes import router
+from backend.app.core.request_limits import RequestBodyLimitMiddleware
 from backend.app.core.security_kernel import DISCLAIMER
 
 app = FastAPI(
@@ -14,6 +15,7 @@ app = FastAPI(
     version="0.1.0",
     description=DISCLAIMER,
 )
+app.add_middleware(RequestBodyLimitMiddleware, max_body_bytes=16 * 1024)
 
 
 @app.middleware("http")
