@@ -1,0 +1,29 @@
+name: Supply Chain SBOM
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sbom:
+    name: Generate source SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - name: Generate and publish SPDX SBOM artifact
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56
+        with:
+          path: .
+          format: spdx-json
+          output-file: sbom.spdx.json
+          syft-version: v1.57.2
+          upload-artifact: true
+          upload-artifact-retention: 30
