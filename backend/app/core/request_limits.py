@@ -1,6 +1,7 @@
 """Bound request-body size and apply security headers without inspecting or logging content."""
 
 import uuid
+from typing import ClassVar
 
 from starlette.responses import JSONResponse
 
@@ -12,7 +13,7 @@ class _RequestBodyTooLarge(Exception):
 class RequestBodyLimitMiddleware:
     """Pure ASGI middleware enforcing a body limit and consistent response headers."""
 
-    _SECURITY_HEADERS = {
+    _SECURITY_HEADERS: ClassVar[dict[bytes, bytes]] = {
         b"x-content-type-options": b"nosniff",
         b"x-frame-options": b"DENY",
         b"referrer-policy": b"no-referrer",
