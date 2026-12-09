@@ -112,3 +112,35 @@ Record the selected provider, region/topology, session model, accountable owner,
 - Until approval, Issues #3–#6 remain blocked from provider-specific implementation.
 - The prototype remains non-clinical and must not accept real patient data.
 - This ADR is a proposal, not a security certification, privacy approval, or clinical release authorization.
+
+## Current evidence refresh — 2026-12-09
+
+This section records current vendor documentation findings for the pending decision. It does not select or approve a provider.
+
+### Amazon Cognito
+
+- AWS lists Cognito User Pools regional endpoints in both Middle East (Bahrain), `me-south-1`, and Middle East (UAE), `me-central-1`: https://docs.aws.amazon.com/general/latest/gr/cognito.html
+- A User Pool is created in one AWS Region and stores user profile data in that Region. Optional integrations can route data elsewhere; for example, Cognito analytics events may be routed to `us-east-1` depending on Pinpoint support/configuration. Review every optional integration before enabling it: https://docs.aws.amazon.com/cognito/latest/developerguide/security-cognito-regional-data-considerations.html
+- Cognito multi-Region replication is an add-on for eligible feature tiers, but the currently documented replica-region list does not include Bahrain or UAE. Do not assume that a Bahrain/UAE primary can use the documented Cognito multi-Region replication feature as a regional disaster-recovery pair: https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-multi-region.html
+- Replication also has operational limitations, including restrictions on user creation/profile updates/password resets in the secondary pool and no TOTP MFA support in secondary replicas. Validate the current service documentation and exact feature availability before procurement.
+
+### Keycloak
+
+- Production operation requires TLS, a production-grade database, appropriately isolated administration/network paths, health checks, and operational hardening: https://www.keycloak.org/server/configuration-production
+- Keycloak multi-cluster v2 requires a highly available database with synchronous replication and low commit latency (less than 5 ms suggested, below 10 ms required), adding operational and infrastructure complexity: https://www.keycloak.org/high-availability/multi-cluster-v2/introduction
+
+### Saudi privacy-transfer review
+
+- SDAIA's Regulation on Personal Data Transfer outside the Kingdom permits transfers subject to the law and regulations, minimization, and applicable safeguards; the official materials describe safeguards such as Standard Contractual Clauses and Binding Common Rules where applicable: https://dgp.sdaia.gov.sa/wps/portal/pdp/knowledgecenter/details/PDPL2/
+- Official SDAIA Standard Contractual Clauses: https://sdaia.gov.sa/Documents/StandardContractualClausesForPersonalDataTransferEN.pdf
+
+The project must map primary storage, replicas, logs, backups, support access, subprocessors, and optional identity-provider integrations. The presence of a regional endpoint is not proof that every feature, support path, backup, or analytics flow remains in that Region.
+
+### Decision status
+
+**PROPOSED — provider not selected.** The evidence currently supports these conditional paths:
+
+- Prefer a managed provider only if the project owner accepts its documented regional/replication limitations, the exact data flows and contracts pass privacy review, and the recovery objectives can be met.
+- Prefer self-hosted Keycloak only if the project has funded and named operational ownership for patching, HA database, backups, monitoring, incident response, and recovery drills.
+
+A final choice requires the project owner's operational-capacity and recovery requirements, vendor terms, and qualified security/privacy/legal review. No provider integration or personal/health-data processing is authorized by this evidence refresh.
