@@ -1,14 +1,14 @@
 """Environment settings with safe, non-secret defaults for local development."""
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
 class Settings:
     app_env: str = "development"
     max_message_chars: int = 2_000
-    api_key: str | None = None
+    api_key: str | None = field(default=None, repr=False)
 
     @classmethod
     def from_environment(cls) -> "Settings":
