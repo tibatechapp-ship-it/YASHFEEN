@@ -1,0 +1,131 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }} checks
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - name: Checkout exact event commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REF_NAME: ${{ github.ref_name }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            fetch_ref="refs/pull/${PR_NUMBER}/head"
+          else
+            fetch_ref="refs/heads/${REF_NAME}"
+          fi
+          git init --object-format=sha256 .
+          git remote add origin "${SERVER_URL}/${REPOSITORY}"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --no-tags --depth=1 origin "$fetch_ref"
+          actual_sha="$(git rev-parse FETCH_HEAD)"
+          if [[ "$actual_sha" != "$EXPECTED_SHA" ]]; then
+            echo "::error::Fetched commit $actual_sha does not match event commit $EXPECTED_SHA"
+            exit 1
+          fi
+          git checkout --detach "$EXPECTED_SHA"
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Test
+        run: pytest
+      - name: Audit Python dependencies
+        run: pip-audit --skip-editable
+
+  container:
+    name: Docker build, validation, and signed provenance
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout exact event commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REF_NAME: ${{ github.ref_name }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            fetch_ref="refs/pull/${PR_NUMBER}/head"
+          else
+            fetch_ref="refs/heads/${REF_NAME}"
+          fi
+          git init --object-format=sha256 .
+          git remote add origin "${SERVER_URL}/${REPOSITORY}"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --no-tags --depth=1 origin "$fetch_ref"
+          actual_sha="$(git rev-parse FETCH_HEAD)"
+          if [[ "$actual_sha" != "$EXPECTED_SHA" ]]; then
+            echo "::error::Fetched commit $actual_sha does not match event commit $EXPECTED_SHA"
+            exit 1
+          fi
+          git checkout --detach "$EXPECTED_SHA"
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+      - name: Build container image
+        run: docker build --file backend/Dockerfile --tag yashfeen:ci .
+      - name: Container health smoke test
+        run: |
+          set -euo pipefail
+          docker run --detach --name yashfeen-smoke --publish 127.0.0.1:18000:8000 yashfeen:ci
+          cleanup() { docker rm --force yashfeen-smoke >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          python - <<'PY'
+          import time
+          import urllib.request
+
+          deadline = time.monotonic() + 30
+          while True:
+              try:
+                  with urllib.request.urlopen("http://127.0.0.1:18000/api/v1/health", timeout=2) as response:
+                      assert response.status == 200
+                      break
+              except Exception:
+                  if time.monotonic() >= deadline:
+                      raise
+                  time.sleep(1)
+          PY
+      - name: Export tested container image
+        run: docker save yashfeen:ci --output yashfeen-image.tar
+      - name: Generate signed SLSA build provenance for image archive
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: yashfeen-image.tar
+      - name: Publish tested image archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: yashfeen-container-image
+          path: yashfeen-image.tar
+          if-no-files-found: error
+          retention-days: 30

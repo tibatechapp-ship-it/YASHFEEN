@@ -1,0 +1,75 @@
+name: Resolve Hash-Locked Dependencies
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    name: Resolve runtime and development locks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact event commit (SHA-256 repository)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REF_NAME: ${{ github.ref_name }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            fetch_ref="refs/pull/${PR_NUMBER}/head"
+          else
+            fetch_ref="refs/heads/${REF_NAME}"
+          fi
+          git init --object-format=sha256 .
+          git remote add origin "${SERVER_URL}/${REPOSITORY}"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --no-tags --depth=1 origin "$fetch_ref"
+          actual_sha="$(git rev-parse FETCH_HEAD)"
+          if [[ "$actual_sha" != "$EXPECTED_SHA" ]]; then
+            echo "::error::Fetched commit $actual_sha does not match event commit $EXPECTED_SHA"
+            exit 1
+          fi
+          git checkout --detach "$EXPECTED_SHA"
+      - name: Set up Python
+        uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: "3.12"
+      - name: Install pinned lock generator
+        run: python -m pip install "pip-tools==7.6.2"
+      - name: Resolve runtime lock with hashes
+        run: >-
+          pip-compile pyproject.toml
+          --all-build-deps
+          --generate-hashes
+          --allow-unsafe
+          --resolver=backtracking
+          --output-file=requirements.lock
+      - name: Resolve development lock with hashes
+        run: >-
+          pip-compile pyproject.toml
+          --all-build-deps
+          --extra=dev
+          --generate-hashes
+          --allow-unsafe
+          --resolver=backtracking
+          --constraint=requirements.lock
+          --output-file=requirements-dev.lock
+      - name: Publish lock files for review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: yashfeen-hash-locked-dependencies
+          path: |
+            requirements.lock
+            requirements-dev.lock
+          if-no-files-found: error
+          retention-days: 7
