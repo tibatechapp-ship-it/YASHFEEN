@@ -89,3 +89,15 @@ def test_invalid_application_environment_fails_closed(monkeypatch: pytest.Monkey
     monkeypatch.setenv("APP_ENV", "prod")
     response = client.post("/api/v1/agent", json={"message": "hello"})
     assert response.status_code == 503
+
+
+def test_request_body_limit_rejects_oversized_payload_without_echoing_body() -> None:
+    marker = "body-marker-must-not-be-reflected"
+    response = client.post(
+        "/api/v1/agent",
+        content=(marker + ("x" * (16 * 1024))).encode(),
+        headers={"content-type": "application/json"},
+    )
+    assert response.status_code == 413
+    assert marker not in response.text
+    assert response.json() == {"detail": "Request body exceeds the allowed size."}
